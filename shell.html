@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  /><title>Aurelia • Coastal Run</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #141923;
+      color: white;
+      font:
+        600 12px Arial,
+        sans-serif;
+      overflow: hidden;
+      user-select: none;
+      letter-spacing: 1.4px;
+      touch-action: none;
+    }
+    body > canvas,
+    .hud {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      pointer-events: none;
+      background: linear-gradient(
+        #111a2e70,
+        transparent 22%,
+        transparent 70%,
+        #06102685
+      );
+      text-shadow: 0 2px 7px #08122285;
+    }
+    header,
+    footer {
+      position: absolute;
+      left: 3.4%;
+      right: 3.4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      top: 5%;
+    }
+    footer {
+      bottom: 5%;
+      align-items: end;
+    }
+    .brand {
+      font: italic 1000 26px Arial;
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stripes {
+      display: inline-block;
+      width: 28px;
+      height: 20px;
+      transform: skew(-24deg);
+      background: repeating-linear-gradient(
+        90deg,
+        #dbff43 0 7px,
+        transparent 7px 10px
+      );
+    }
+    small {
+      font-size: 10px;
+      letter-spacing: 2.8px;
+    }
+    button {
+      background: #08131e99;
+      border: 1px solid #ffffff42;
+      border-radius: 6px;
+      padding: 11px 15px;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      letter-spacing: 1px;
+      pointer-events: auto;
+      backdrop-filter: blur(12px);
+    }
+    button:hover,
+    button.active {
+      background: #dbff43;
+      color: #10201a;
+    }
+    #speed {
+      font: italic 1000 clamp(62px, 7vw, 114px)/0.94 Arial;
+      letter-spacing: -5px;
+    }
+    .lime {
+      color: #dbff43;
+    }
+    #gear {
+      font: italic bold 23px Arial;
+      margin-right: 9px;
+    }
+    .right {
+      text-align: right;
+    }
+    #meter {
+      height: 7px;
+      background: repeating-linear-gradient(
+        105deg,
+        #dbff43 0 9px,
+        transparent 9px 12px
+      );
+      margin: 10px 0;
+    }
+    #map {
+      width: 150px;
+      height: 150px;
+      display: block;
+      border-radius: 50%;
+      border: 2px solid #ffffff70;
+      background: #0b172888;
+      backdrop-filter: blur(5px);
+      margin-bottom: 13px;
+    }
+    #help {
+      position: absolute;
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    kbd {
+      background: #ffffff26;
+      border: 1px solid #fff8;
+      padding: 6px;
+      border-radius: 4px;
+      color: white;
+    }
+    #race {
+      position: absolute;
+      left: 50%;
+      top: 5%;
+      transform: translateX(-50%);
+      text-align: center;
+      line-height: 2;
+    }
+    #panel {
+      position: fixed;
+      top: 14%;
+      right: 3.4%;
+      padding: 22px;
+      background: #101b28ee;
+      max-height: 80%;
+      overflow: auto;
+      border-radius: 12px;
+      width: min(340px, 94vw);
+      line-height: 1.7;
+    }
+    #panel button {
+      margin: 4px 0;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 9px 0;
+    }
+    input {
+      accent-color: #dbff43;
+      width: 135px;
+    }
+    #touch {
+      display: none;
+    }
+    h2 {
+      margin: 0 0 10px;
+    }
+    @media (pointer: coarse), (max-width: 850px) {
+      #help {
+        display: none;
+      }
+      #touch {
+        display: flex;
+        position: absolute;
+        bottom: 3%;
+        width: 100%;
+        justify-content: space-between;
+        padding: 0 3%;
+      }
+      #touch button {
+        padding: 16px;
+      }
+      footer {
+        bottom: 17%;
+      }
+      #map {
+        width: 90px;
+        height: 90px;
+      }
+      .brand {
+        font-size: 16px;
+        gap: 6px;
+      }
+      .stripes {
+        display: none;
+      }
+      header button {
+        padding: 8px;
+        font-size: 10px;
+      }
+      #race {
+        top: 16%;
+        font-size: 10px;
+      }
+      small {
+        font-size: 8px;
+      }
+      #speed {
+        font-size: 52px;
+      }
+    }
+  </style>
+  <div class="hud">
+    <header>
+      <div class="brand"><i class="stripes"></i>AURELIA</div>
+      <div>
+        <button id="weather"></button>
+        <button id="tune">☰ &nbsp; SETUP</button>
+      </div>
+    </header>
+    <div id="race"></div>
+    <footer>
+      <div>
+        <canvas id="map" width="320" height="320"></canvas
+        ><small>01 &nbsp; / &nbsp; CAPE SOL</small>
+      </div>
+      <div class="right">
+        <span id="gear" class="lime">N</span> KM/H
+        <div id="speed">000</div>
+        <div id="meter"></div>
+        <small id="surface"></small>
+      </div>
+    </footer>
+    <div id="help">
+      <kbd>W A S D</kbd> DRIVE <kbd>SPACE</kbd> DRIFT <kbd>C</kbd> VIEW
+      <button id="trial">TIME TRIAL &nbsp; T</button>
+    </div>
+    <div id="touch">
+      <div>
+        <button data-key="KeyA">◀</button> <button data-key="KeyD">▶</button>
+      </div>
+      <div>
+        <button data-key="KeyS">BRAKE</button>
+        <button data-key="KeyW">GAS</button>
+      </div>
+    </div>
+  </div>
+  <section hidden id="panel">
+    <h2>Driving setup</h2>
+    <div id="assists"></div>
+    <div id="sliders"></div>
+    <button id="view">Camera · C</button> <button id="reset">Reset · R</button
+    ><br /><button id="start">Time trial · T</button>
+    <button id="sound">Mute · M</button>
+    <p>
+      WASD or arrows to drive. Hold brake to reverse. Space for handbrake. V
+      changes weather. Escape resumes.
+    </p>
+    <button id="resume" class="active">RESUME</button>
+  </section>
+  <script>
+    /*GAME*/
+  </script>
+</html>
